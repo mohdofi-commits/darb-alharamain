@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شات بوت - شقق درب الحرمين</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 450px;
+            height: 700px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(13, 90, 115, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #0d5a73 0%, #094761 100%);
+            color: white;
+            padding: 22px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo-container {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .chat-header-info h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .chat-header-info p {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: auto;
+            font-size: 13px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #4cd964;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        
+        .message {
+            max-width: 82%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.4s ease-out;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            font-size: 15px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bot-message {
+            background: white;
+            align-self: flex-start;
+            border-bottom-right-radius: 8px;
+            border: 1px solid #eef2f7;
+            color: #333;
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #0d5a73 0%, #0a4863 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-left-radius: 8px;
+            box-shadow: 0 4px 12px rgba(13, 90, 115, 0.2);
+        }
+        
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 8px;
+            text-align: left;
+            font-weight: 300;
+        }
+        
+        .user-message .message-time {
+            text-align: right;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .chat-input-area {
+            padding: 20px 25px;
+            border-top: 1px solid #eef2f7;
+            display: flex;
+            gap: 12px;
+            background-color: white;
+            align-items: center;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid #e1e8f0;
+            border-radius: 25px;
+            outline: none;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: #f8fafc;
+            color: #333;
+        }
+        
+        .chat-input:focus {
+            border-color: #0d5a73;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(13, 90, 115, 0.1);
+        }
+        
+        .chat-input::placeholder {
+            color: #94a3b8;
+        }
+        
+        .send-button {
+            background: linear-gradient(135deg, #0d5a73 0%, #094761 100%);
+            color: white;
+            border: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(13, 90, 115, 0.25);
+        }
+        
+        .send-button:hover {
+            background: linear-gradient(135deg, #094761 0%, #083852 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(13, 90, 115, 0.3);
+        }
+        
+        .send-button:active {
+            transform: translateY(0);
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px 20px;
+            background-color: white;
+            border-radius: 20px;
+            align-self: flex-start;
+            width: 70px;
+            border: 1px solid #eef2f7;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background-color: #cbd5e1;
+            border-radius: 50%;
+            animation: typing 1.4s infinite both;
+        }
+        
+        .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); background-color: #cbd5e1; }
+            30% { transform: translateY(-8px); background-color: #94a3b8; }
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        .start-conversation {
+            text-align: center;
+            padding: 30px 20px;
+            color: #64748b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+        
+        .start-conversation i {
+            font-size: 48px;
+            color: #cbd5e1;
+            margin-bottom: 15px;
+        }
+        
+        .start-conversation h3 {
+            font-size: 18px;
+            color: #475569;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .start-conversation p {
+            font-size: 14px;
+            max-width: 300px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+                background: #f8fafc;
+            }
+            
+            .chat-container {
+                height: 90vh;
+                max-height: 800px;
+                border-radius: 20px;
+                box-shadow: 0 10px 30px rgba(13, 90, 115, 0.15);
+            }
+            
+            .chat-header {
+                padding: 18px 20px;
+            }
+            
+            .chat-messages {
+                padding: 20px;
+            }
+            
+            .chat-input-area {
+                padding: 18px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="logo-container">
+                <i class="fas fa-home"></i>
+            </div>
+            <div class="chat-header-info">
+                <h2>شقق درب الحرمين</h2>
+                <p>دعم العملاء</p>
+            </div>
+            <div class="status">
+                <div class="status-dot"></div>
+                <span>متصل</span>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="start-conversation" id="startConversation">
+                <i class="fas fa-comments"></i>
+                <h3>مرحباً بك</h3>
+                <p>مرحباً! نحن هنا لمساعدتك. اكتب رسالتك وسنرد عليك قريباً.</p>
+            </div>
+        </div>
+        
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="userInput" placeholder="اكتب رسالتك هنا..." onkeypress="handleKeyPress(event)">
+            <button class="send-button" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const startConversation = document.getElementById('startConversation');
+        const userInput = document.getElementById('userInput');
+        
+        // رابط n8n webhook - سيتم تعديله لاحقاً
+        const N8N_WEBHOOK_URL = 'https://your-n8n-domain.com/webhook/chatbot';
+        
+        let conversationStarted = false;
+        let sessionId = generateSessionId();
+        
+        function generateSessionId() {
+            return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+        
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (message === '') return;
+            
+            if (!conversationStarted) {
+                conversationStarted = true;
+                startConversation.style.display = 'none';
+            }
+            
+            addMessage(message, 'user');
+            userInput.value = '';
+            
+            showTypingIndicator();
+            
+            try {
+                const response = await sendToN8NWebhook(message);
+                
+                hideTypingIndicator();
+                
+                if (response && response.success) {
+                    addMessage(response.reply, 'bot');
+                } else {
+                    addMessage('عذراً، لم أستطع الحصول على رد. يرجى المحاولة مرة أخرى.', 'bot');
+                }
+                
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage('حدث خطأ في الاتصال. تأكد من أن رابط n8n صحيح.', 'bot');
+                console.error('خطأ الاتصال:', error);
+            }
+        }
+        
+        async function sendToN8NWebhook(message) {
+            const requestData = {
+                message: message,
+                timestamp: new Date().toISOString(),
+                sessionId: sessionId,
+                source: 'darb-alharamain-chatbot'
+            };
+            
+            const response = await fetch(N8N_WEBHOOK_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`خطأ HTTP: ${response.status}`);
+            }
+            
+            return await response.json();
+        }
+        
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const time = new Date().toLocaleTimeString('ar-SA', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            messageDiv.innerHTML = `
+                <div>${text}</div>
+                <div class="message-time">${time}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <span></span>
+                <span></span>
+                <span></span>
+            `;
+            
+            chatMessages.appendChild(typingDiv);
+            scrollToBottom();
+        }
+        
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+        
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        window.onload = function() {
+            scrollToBottom();
+        };
+    </script>
+</body>
+</html>
